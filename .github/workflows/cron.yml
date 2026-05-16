@@ -1,150 +1,51 @@
-# Cron Job Workflow
-# 
-# This GitHub Actions workflow acts as a cron job, calling your Render-hosted
-# service every 2 minutes to simulate a scheduled task.
-#
-# How it works:
-# 1. Runs automatically every 2 minutes (defined by cron schedule)
-# 2. Sends a POST request to your deployed /cron-hit endpoint
-# 3. Includes authentication token and GitHub run details
-# 4. Retries on failure (up to 3 attempts)
-#
-# Setup:
-# 1. Go to your GitHub repository Settings > Secrets
-# 2. Add a secret named RENDER_URL with your Render service URL
-# 3. Add a secret named CRON_TOKEN with the same token from your .env
-# 4. The workflow will automatically use these secrets
-
 name: Cron Job
 
-# Run this workflow every 2 minutes
 on:
   schedule:
-    # Cron syntax: minute(0-59) hour(0-23) day(1-31) month(1-12) weekday(0-6)
-    # "*/2 * * * *" = every 2 minutes
     - cron: "*/2 * * * *"
-  
-  # Allow manual trigger for testing
   workflow_dispatch:
-    inputs:
-      test_mode:
-        description: 'Test mode - run once immediately'
-        required: false
-        default: 'false'
 
-# Job definition
 jobs:
   cron-hit:
     name: Execute Cron Job
     runs-on: ubuntu-latest
     
     steps:
-      # Step 1: Log the cron execution start
       - name: Log cron execution
         run: |
-          echo "=========================================="
-          echo "🔔 Cron Job Triggered"
-          echo "=========================================="
+          echo "Cron Job Triggered at $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           echo "Run ID: ${{ github.run_id }}"
-          echo "Run Number: ${{ github.run_number }}"
-          echo "Workflow: ${{ github.workflow }}"
-          echo "Repository: ${{ github.repository }}"
-          echo "Timestamp: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          echo "=========================================="
 
-      # Step 2: Send cron hit to Render service (with retry)
       - name: Send cron hit to Render
         run: |
-          # Set variables
           TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
-          GITHUB_RUN_ID=${{ github.run_id }}
-          GITHUB_WORKFLOW=${{ github.workflow }}
-          GITHUB_REPOSITORY=${{ github.repository }}
-          RENDER_URL=${{ secrets.RENDER_URL }}
-          CRON_TOKEN=${{ secrets.CRON_TOKEN }}
-
-          # Check if URL is configured
-          if [ -z "$RENDER_URL" ]; then
-            echo "❌ Error: RENDER_URL secret not configured"
-            echo "Please set RENDER_URL in repository secrets"
+          RENDER_URL="${{ secrets.RENDER_URL }}"
+          CRON_TOKEN="${{ secrets.CRON_TOKEN }}"
+          
+          if [ -z "$RENDER_URL" ] || [ -z "$CRON_TOKEN" ]; then
+            echo "Error: RENDER_URL or CRON_TOKEN not configured"
+            exit 1
+          fi
+          
+          echo "Sending cron hit to $RENDER_URL/cron-hit"
+          
+          response=$(curl -s -w "\n%{http_code}" \
+            -X POST "$RENDER_URL/cron-hit" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-token: $CRON_TOKEN" \
+            -d "{\"token\":\"$CRON_TOKEN\",\"timestamp\":\"$TIMESTAMP\",\"runId\":\"${{ github.run_id }}\",\"source\":\"github-actions\"}")
+          
+          http_code=$(echo "$response" | tail -n1)
+          echo "HTTP Status: $http_code"
+          
+          if [ "$http_code" -ge 200 ] && [ "$http_code" -lt 300 ]; then
+            echo "Cron hit successful!"
+          else
+            echo "Cron hit failed"
             exit 1
           fi
 
-          # Check if token is configured
-          if [ -z "$CRON_TOKEN" ]; then
-            echo "❌ Error: CRON_TOKEN secret not configured"
-            echo "Please set CRON_TOKEN in repository secrets"
-            exit 1
-          fi
-
-          # Construct the full URL
-          CRON_ENDPOINT="${RENDER_URL}/cron-hit"
-          
-          echo "📤 Sending cron hit to: $CRON_ENDPOINT"
-          
-          # Retry logic (max 3 attempts)
-          MAX_ATTEMPTS=3
-          ATTEMPT=1
-          
-          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
-            echo "Attempt $ATTEMPT of $MAX_ATTEMPTS..."
-            
-            # Make the API call with curl
-            response=$(curl -s -w "\n%{http_code}" \
-              -X POST "$CRON_ENDPOINT" \
-              -H "Content-Type: application/json" \
-              -H "x-cron-token: $CRON_TOKEN" \
-              -d "{
-                \"token\": \"$CRON_TOKEN\",
-                \"timestamp\": \"$TIMESTAMP\",
-                \"runId\": \"$GITHUB_RUN_ID\",
-                \"source\": \"github-actions\",
-                \"repository\": \"$GITHUB_REPOSITORY\",
-                \"workflow\": \"$GITHUB_WORKFLOW\"
-              }")
-            
-            # Extract HTTP status code (last line) and body (all but last line)
-            http_code=$(echo "$response" | tail -n 1)
-            response_body=$(echo "$response" | sed '$d')
-            
-            echo "📥 Response Status: $http_code"
-            echo "📄 Response Body: $response_body"
-            
-            # Check if the request was successful (2xx status)
-            if [ "$http_code" -ge 200 ] && [ "$http_code" -lt 300 ]; then
-              echo "✅ Cron hit successful!"
-              exit 0
-            else
-              echo "⚠️ Attempt $ATTEMPT failed with HTTP status: $http_code"
-              if [ $ATTEMPT -lt $MAX_ATTEMPTS ]; then
-                echo "Waiting 10 seconds before retry..."
-                sleep 10
-              fi
-            fi
-            
-            ATTEMPT=$((ATTEMPT + 1))
-          done
-          
-          echo "❌ All $MAX_ATTEMPTS attempts failed"
-          exit 1
-
-      # Step 3: Log completion
-      - name: Log completion
-        if: success()
+      - name: Log result
+        if: always()
         run: |
-          echo "=========================================="
-          echo "✅ Cron Job Completed Successfully"
-          echo "=========================================="
-          echo "Next run in 2 minutes"
-          echo "=========================================="
-
-      # Step 4: Log failure
-      - name: Log failure
-        if: failure()
-        run: |
-          echo "=========================================="
-          echo "❌ Cron Job Failed"
-          echo "=========================================="
-          echo "Check the logs above for details"
-          echo "Will retry on next scheduled run"
-          echo "=========================================="
+          echo "Workflow completed"
