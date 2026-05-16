@@ -1,0 +1,33 @@
+# Docker Compose for local development
+# 
+# This allows you to run the app in a container with hot-reload support
+# 
+# Usage: docker-compose up --build
+
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - CRON_TOKEN=dev-token-12345
+    restart: unless-stopped
+
+  # Optional: Add a Redis cache for production
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+
+# volumes:
+#   redis-data:

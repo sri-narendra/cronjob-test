@@ -1,0 +1,49 @@
+# Render Blueprint Configuration
+# 
+# This file defines the Render service configuration for automated deployment.
+# Render will automatically deploy from your GitHub repository when you connect it.
+#
+# To deploy:
+# 1. Go to https://dashboard.render.com/blueprints
+# 2. Connect your GitHub repository
+# 3. This blueprint will be detected automatically
+# 4. Add the required secrets (CRON_TOKEN)
+# 5. Click "Create New Resource"
+
+services:
+  # The main web service running the Express server
+  - type: web
+    name: cronjob-test
+    # Free tier configuration (automatically paused after 15 min of inactivity)
+    plan: free
+    region: oregon
+    
+    # Build and start commands
+    buildCommand: npm install
+    startCommand: npm start
+    
+    # Environment variables
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+        # Generate a secure random token for production
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: PORT
+        value: "3000"
+    
+    # Auto-deploy settings
+    autoDeploy: true
+    
+    # Health check configuration
+    healthCheck:
+      path: /health
+      interval: 30
+      timeout: 10
+      retentionPeriod: 30
+
+# Optional: Add a free PostgreSQL database if needed in the future
+# databases:
+#   - name: cronjob-db
+#     plan: free
+#     region: oregon
