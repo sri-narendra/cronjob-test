@@ -15,6 +15,8 @@ package-lock.json
 data/
 *.json
 !data/.gitkeep
+!package.json
+!package-lock.json
 
 # IDE
 .vscode/
