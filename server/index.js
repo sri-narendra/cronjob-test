@@ -187,6 +187,7 @@ app.get('/stats', (req, res) => {
   const intervalStats = [];
   const nowInterval = new Date();
   nowInterval.setSeconds(0, 0);
+  nowInterval.setMinutes(Math.floor(nowInterval.getMinutes() / 5) * 5);
   const totalIntervals = 288; // 24 hours * 12 (5-min intervals)
   
   for (let i = totalIntervals - 1; i >= 0; i--) {
@@ -194,7 +195,17 @@ app.get('/stats', (req, res) => {
     const intervalEnd = new Date(intervalStart.getTime() + 5 * 60 * 1000);
     
     const runsInInterval = logs.filter(l => {
-      const logTime = new Date(l.timestamp);
+      let logTime;
+      try {
+        // Handle invalid timestamps like "${ISO_TIMESTAMP}"
+        if (l.timestamp.includes('${') || l.timestamp.includes('{{')) {
+          logTime = new Date(); // Use current time for invalid timestamps
+        } else {
+          logTime = new Date(l.timestamp);
+        }
+      } catch (e) {
+        logTime = new Date();
+      }
       return logTime >= intervalStart && logTime < intervalEnd && l.status === 'success';
     }).length;
     
