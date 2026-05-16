@@ -28,7 +28,7 @@ services:
         value: "20"
         # Generate a secure random token for production
       - key: CRON_TOKEN
-        generateValue: true
+        value: "my-cron-token-2026"
       - key: PORT
         value: "3000"
     
