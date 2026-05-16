@@ -236,6 +236,20 @@
 
     .chart-legend span { display: flex; align-items: center; gap: 6px; }
     .chart-legend .dot { width: 8px; height: 8px; border-radius: 50%; }
+    
+    .chart-controls { display: flex; gap: 4px; }
+    .zoom-btn {
+      background: var(--bg-card-hover);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all 0.2s;
+    }
+    .zoom-btn:hover { background: var(--bg-card); }
+    .zoom-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
 
     .chart-wrapper {
       height: 280px;
@@ -449,11 +463,16 @@
     <div class="main-grid">
       <!-- Chart -->
       <div class="chart-card">
-        <div class="chart-header">
-          <h2>Cron Executions (Last 24 Hours)</h2>
-          <div class="chart-legend">
-            <span><span class="dot" style="background: #6366f1;"></span> Runs</span>
+<div class="chart-header">
+          <h2>Cron Executions</h2>
+          <div class="chart-controls">
+            <button class="zoom-btn" onclick="setZoomLevel(12)">1h</button>
+            <button class="zoom-btn" onclick="setZoomLevel(36)">3h</button>
+            <button class="zoom-btn active" onclick="setZoomLevel(72)">6h</button>
+            <button class="zoom-btn" onclick="setZoomLevel(144)">12h</button>
+            <button class="zoom-btn" onclick="setZoomLevel(288)">24h</button>
           </div>
+        </div>
         </div>
         <div class="chart-wrapper">
           <canvas id="cronChart"></canvas>
@@ -501,6 +520,8 @@
   <script>
     let chart = null;
     let autoRefreshInterval = null;
+    let currentZoom = 72;
+    let allIntervalStats = [];
 
     // Initialize
     document.addEventListener('DOMContentLoaded', () => {
@@ -545,8 +566,9 @@
         const logs = await logsRes.json();
 
         if (stats.success) {
+          allIntervalStats = stats.intervalStats || [];
           updateStats(stats);
-          updateChart(stats.intervalStats || []);
+          updateChart(allIntervalStats);
           updateTimeline(logs.logs);
           updateStatus(stats);
         }
@@ -623,10 +645,21 @@
       const ctx = document.getElementById('cronChart').getContext('2d');
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-      // Show only last 72 intervals (6 hours) for better visibility
-      const recentStats = intervalStats.slice(-72);
+      // Apply zoom level
+      const recentStats = intervalStats.slice(-currentZoom);
       
-      const labels = recentStats.map(h => h.label);
+      // Format labels based on zoom level
+      const labels = recentStats.map(h => {
+        const time = new Date(h.interval);
+        if (currentZoom <= 12) {
+          return time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+        } else if (currentZoom <= 48) {
+          return time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+        } else {
+          return time.toLocaleTimeString('en-US', { hour: '2-digit', hour12: false });
+        }
+      });
+      
       const data = recentStats.map(h => h.runs);
 
       if (chart) chart.destroy();
@@ -719,6 +752,13 @@
         minute: '2-digit',
         hour12: false
       });
+    }
+
+    function setZoomLevel(intervals) {
+      currentZoom = intervals;
+      document.querySelectorAll('.zoom-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      updateChart(allIntervalStats);
     }
   </script>
 </body>
