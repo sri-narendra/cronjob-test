@@ -177,32 +177,41 @@ app.get('/stats', (req, res) => {
   const successfulRuns = logs.filter(l => l.status === 'success').length;
   const uptimePercentage = (successfulRuns / logs.length) * 100;
   
-  // Check if last cron was within expected interval (10 minutes + 5 minute buffer = 15 minutes)
+  // Check if last cron was within expected interval (15 minutes for 5-min cron)
   const lastRunTime = new Date(lastExecution.timestamp);
   const now = new Date();
   const minutesSinceLastRun = (now - lastRunTime) / (1000 * 60);
   const status = minutesSinceLastRun > MISSED_CRON_THRESHOLD_MINUTES ? 'red' : 'green';
   
-  // Calculate hourly stats for the last 24 hours
-  const hourlyStats = [];
-  const nowHours = new Date();
-  for (let i = 23; i >= 0; i--) {
-    const hourStart = new Date(nowHours);
-    hourStart.setHours(nowHours.getHours() - i, 0, 0, 0);
-    const hourEnd = new Date(hourStart);
-    hourEnd.setHours(hourStart.getHours() + 1);
+  // Calculate 5-minute interval stats for the last 24 hours
+  const intervalStats = [];
+  const nowInterval = new Date();
+  nowInterval.setSeconds(0, 0);
+  const totalIntervals = 288; // 24 hours * 12 (5-min intervals)
+  
+  for (let i = totalIntervals - 1; i >= 0; i--) {
+    const intervalStart = new Date(nowInterval.getTime() - i * 5 * 60 * 1000);
+    const intervalEnd = new Date(intervalStart.getTime() + 5 * 60 * 1000);
     
-    const runsInHour = logs.filter(l => {
+    const runsInInterval = logs.filter(l => {
       const logTime = new Date(l.timestamp);
-      return logTime >= hourStart && logTime < hourEnd && l.status === 'success';
+      return logTime >= intervalStart && logTime < intervalEnd && l.status === 'success';
     }).length;
     
-    hourlyStats.push({
-      hour: hourStart.toISOString(),
-      label: hourStart.toLocaleTimeString('en-US', { hour: '2-digit', hour12: true }),
-      runs: runsInHour
+    intervalStats.push({
+      interval: intervalStart.toISOString(),
+      label: intervalStart.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      runs: runsInInterval
     });
   }
+  
+  // Calculate today's runs
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayRuns = logs.filter(l => {
+    const logTime = new Date(l.timestamp);
+    return logTime >= today && l.status === 'success';
+  }).length;
   
   // Detect missed crons (gaps > 15 minutes between successful runs)
   const missedCrons = [];
@@ -251,8 +260,9 @@ app.get('/stats', (req, res) => {
     status,
     minutesSinceLastRun: Math.round(minutesSinceLastRun),
     thresholdMinutes: MISSED_CRON_THRESHOLD_MINUTES,
-    hourlyStats,
-    missedCrons: missedCrons.slice(-10), // Last 10 missed crons
+    intervalStats,
+    todayRuns,
+    missedCrons: missedCrons.slice(-10),
     averageInterval,
     recentRuns
   });

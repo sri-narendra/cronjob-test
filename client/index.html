@@ -476,9 +476,9 @@
     <!-- Activity Section -->
     <div class="activity-section">
       <div class="activity-card">
-        <h3>⚠️ Missed Crons</h3>
-        <div class="activity-value" id="missedCount">0</div>
-        <div class="activity-sub">gaps > 15 minutes</div>
+        <h3>📅 Today's Runs</h3>
+        <div class="activity-value" id="todayRuns">0</div>
+        <div class="activity-sub">cronjobs today</div>
       </div>
       <div class="activity-card">
         <h3>✅ Successful</h3>
@@ -546,7 +546,7 @@
 
         if (stats.success) {
           updateStats(stats);
-          updateChart(stats.hourlyStats);
+          updateChart(stats.intervalStats || []);
           updateTimeline(logs.logs);
           updateStatus(stats);
         }
@@ -576,7 +576,7 @@
       document.getElementById('avgInterval').textContent = stats.averageInterval || '-';
       document.getElementById('avgIntervalSub').textContent = stats.averageInterval ? 'minutes' : 'need more data';
 
-      document.getElementById('missedCount').textContent = stats.missedCrons?.length || 0;
+      document.getElementById('todayRuns').textContent = stats.todayRuns || 0;
       document.getElementById('successCount').textContent = stats.successfulRuns || 0;
       document.getElementById('timeSince').textContent = stats.minutesSinceLastRun || 0;
     }
@@ -619,16 +619,15 @@
       `).join('');
     }
 
-    function updateChart(hourlyStats = []) {
+    function updateChart(intervalStats = []) {
       const ctx = document.getElementById('cronChart').getContext('2d');
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-      const labels = hourlyStats.map(h => {
-        const date = new Date(h.hour);
-        return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
-      });
+      // Show only last 72 intervals (6 hours) for better visibility
+      const recentStats = intervalStats.slice(-72);
       
-      const data = hourlyStats.map(h => h.runs);
+      const labels = recentStats.map(h => h.label);
+      const data = recentStats.map(h => h.runs);
 
       if (chart) chart.destroy();
 
