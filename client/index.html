@@ -8,37 +8,35 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-body: #0a0a0f;
-      --bg-card: #12121a;
-      --bg-card-hover: #1a1a24;
-      --text-primary: #ffffff;
-      --text-secondary: #8b8b9e;
-      --text-muted: #5a5a6e;
-      --border: #2a2a3a;
-      --accent: #6366f1;
-      --accent-glow: rgba(99, 102, 241, 0.3);
-      --success: #10b981;
+      --bg-body: #0f0f14;
+      --bg-card: #18181f;
+      --bg-card-hover: #22222c;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: #27272a;
+      --accent: #8b5cf6;
+      --accent-hover: #a78bfa;
+      --success: #22c55e;
       --danger: #ef4444;
       --warning: #f59e0b;
-      --chart-gradient-start: rgba(99, 102, 241, 0.4);
-      --chart-gradient-end: rgba(99, 102, 241, 0.0);
+      --info: #3b82f6;
     }
 
     [data-theme="light"] {
-      --bg-body: #f0f2f5;
+      --bg-body: #fafafa;
       --bg-card: #ffffff;
-      --bg-card-hover: #f8f9fa;
-      --text-primary: #1a1a2e;
-      --text-secondary: #6b7280;
-      --text-muted: #9ca3af;
-      --border: #e5e7eb;
-      --accent: #6366f1;
-      --accent-glow: rgba(99, 102, 241, 0.15);
-      --success: #059669;
+      --bg-card-hover: #f4f4f5;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #a1a1aa;
+      --border: #e4e4e7;
+      --accent: #7c3aed;
+      --accent-hover: #8b5cf6;
+      --success: #16a34a;
       --danger: #dc2626;
       --warning: #d97706;
-      --chart-gradient-start: rgba(99, 102, 241, 0.2);
-      --chart-gradient-end: rgba(99, 102, 241, 0.0);
+      --info: #2563eb;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -48,55 +46,46 @@
       background: var(--bg-body);
       color: var(--text-primary);
       min-height: 100vh;
-      transition: all 0.3s ease;
-    }
-
-    .container {
-      max-width: 1400px;
-      margin: 0 auto;
       padding: 24px;
     }
+
+    .container { max-width: 1600px; margin: 0 auto; }
 
     /* Header */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 32px;
-      padding-bottom: 24px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
 
     .logo-section { display: flex; align-items: center; gap: 16px; }
     
     .logo-icon {
-      width: 48px;
-      height: 48px;
-      background: linear-gradient(135deg, var(--accent), #8b5cf6);
-      border-radius: 12px;
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent), #c084fc);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 24px;
-      box-shadow: 0 4px 20px var(--accent-glow);
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
     }
 
     .logo-text h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #fff, #a5b4fc);
+      font-size: 1.5rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, #c4b5fd);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .logo-text p {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
+    .logo-text p { font-size: 0.875rem; color: var(--text-secondary); }
 
     .header-actions { display: flex; gap: 12px; align-items: center; }
 
-    .theme-btn, .refresh-btn {
+    .btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
       padding: 10px 16px;
@@ -107,74 +96,51 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      transition: all 0.2s ease;
+      transition: all 0.2s;
     }
 
-    .theme-btn:hover, .refresh-btn:hover {
-      background: var(--bg-card-hover);
-      transform: translateY(-1px);
-    }
+    .btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
 
     .status-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-weight: 600;
-      font-size: 0.875rem;
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 20px;
+      font-weight: 600; font-size: 0.875rem;
     }
 
-    .status-pill.healthy { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .status-pill.healthy { background: rgba(34, 197, 94, 0.15); color: var(--success); }
     .status-pill.unhealthy { background: rgba(239, 68, 68, 0.15); color: var(--danger); animation: pulse 2s infinite; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
     /* Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
       margin-bottom: 24px;
     }
 
-    @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
 
     .stat-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: 12px;
+      padding: 20px;
       position: relative;
       overflow: hidden;
-      transition: all 0.3s ease;
     }
 
     .stat-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--accent), #8b5cf6);
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), #c084fc);
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s;
     }
 
-    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
     .stat-card:hover::before { opacity: 1; }
-
-    .stat-card .stat-icon {
-      width: 40px; height: 40px;
-      background: var(--bg-card-hover);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      margin-bottom: 16px;
-    }
 
     .stat-card .stat-label {
       font-size: 0.75rem;
@@ -185,19 +151,20 @@
     }
 
     .stat-card .stat-value {
-      font-size: 2rem;
+      font-size: 1.75rem;
       font-weight: 700;
       color: var(--text-primary);
       font-family: 'JetBrains Mono', monospace;
     }
 
-    .stat-card .stat-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
+    .stat-card .stat-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
 
-    /* Main Content Grid */
+    .stat-card.success .stat-value { color: var(--success); }
+    .stat-card.danger .stat-value { color: var(--danger); }
+    .stat-card.warning .stat-value { color: var(--warning); }
+    .stat-card.info .stat-value { color: var(--info); }
+
+    /* Main Grid */
     .main-grid {
       display: grid;
       grid-template-columns: 2fr 1fr;
@@ -222,41 +189,27 @@
       margin-bottom: 20px;
     }
 
-    .chart-header h2 {
-      font-size: 1.125rem;
-      font-weight: 600;
-    }
+    .chart-header h2 { font-size: 1.125rem; font-weight: 600; }
 
-    .chart-legend {
-      display: flex;
-      gap: 16px;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-
-    .chart-legend span { display: flex; align-items: center; gap: 6px; }
-    .chart-legend .dot { width: 8px; height: 8px; border-radius: 50%; }
-    
     .chart-controls { display: flex; gap: 4px; }
+
     .zoom-btn {
       background: var(--bg-card-hover);
       border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 4px;
+      padding: 6px 12px;
+      border-radius: 6px;
       color: var(--text-secondary);
       cursor: pointer;
       font-size: 0.75rem;
       transition: all 0.2s;
     }
+
     .zoom-btn:hover { background: var(--bg-card); }
     .zoom-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
 
-    .chart-wrapper {
-      height: 280px;
-      position: relative;
-    }
+    .chart-wrapper { height: 300px; position: relative; }
 
-    /* Timeline Section */
+    /* Timeline */
     .timeline-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -264,17 +217,13 @@
       padding: 24px;
     }
 
-    .timeline-card h2 {
-      font-size: 1.125rem;
-      font-weight: 600;
-      margin-bottom: 20px;
-    }
+    .timeline-card h2 { font-size: 1.125rem; font-weight: 600; margin-bottom: 16px; }
 
     .timeline-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-height: 280px;
+      gap: 8px;
+      max-height: 300px;
       overflow-y: auto;
     }
 
@@ -284,8 +233,8 @@
       gap: 12px;
       padding: 12px;
       background: var(--bg-card-hover);
-      border-radius: 10px;
-      transition: all 0.2s ease;
+      border-radius: 8px;
+      transition: all 0.2s;
     }
 
     .timeline-item:hover { transform: translateX(4px); }
@@ -311,9 +260,6 @@
       font-size: 0.7rem;
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .timeline-status {
@@ -323,23 +269,23 @@
       font-weight: 500;
     }
 
-    .timeline-status.success { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .timeline-status.success { background: rgba(34, 197, 94, 0.15); color: var(--success); }
     .timeline-status.failed { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
 
-    /* Activity Section */
-    .activity-section {
+    /* Activity Grid */
+    .activity-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
       margin-bottom: 24px;
     }
 
-    @media (max-width: 768px) { .activity-section { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) { .activity-grid { grid-template-columns: repeat(2, 1fr); } }
 
     .activity-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       padding: 20px;
     }
 
@@ -353,27 +299,53 @@
     }
 
     .activity-value {
-      font-size: 2.5rem;
+      font-size: 2rem;
       font-weight: 700;
       font-family: 'JetBrains Mono', monospace;
     }
 
-    .activity-card:nth-child(1) .activity-value { color: var(--warning); }
-    .activity-card:nth-child(2) .activity-value { color: var(--success); }
-    .activity-card:nth-child(3) .activity-value { color: var(--accent); }
-
     .activity-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
 
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--text-muted);
+    .activity-card:nth-child(1) .activity-value { color: var(--info); }
+    .activity-card:nth-child(2) .activity-value { color: var(--success); }
+    .activity-card:nth-child(3) .activity-value { color: var(--warning); }
+    .activity-card:nth-child(4) .activity-value { color: var(--accent); }
+
+    /* Details Section */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
     }
 
-    .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
-    .empty-state h3 { font-size: 1.125rem; color: var(--text-secondary); margin-bottom: 8px; }
-    .empty-state p { font-size: 0.875rem; }
+    @media (max-width: 768px) { .details-grid { grid-template-columns: 1fr; } }
+
+    .details-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .details-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+
+    .detail-label { color: var(--text-secondary); font-size: 0.875rem; }
+    .detail-value { color: var(--text-primary); font-size: 0.875rem; font-family: 'JetBrains Mono', monospace; }
 
     /* Footer */
     .footer {
@@ -393,17 +365,16 @@
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
-    /* Loading */
-    .loading-spinner {
-      display: inline-block;
-      width: 20px; height: 20px;
-      border: 2px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+    .empty-state h3 { font-size: 1rem; color: var(--text-secondary); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.875rem; }
   </style>
 </head>
 <body data-theme="dark">
@@ -414,16 +385,12 @@
         <div class="logo-icon">⏰</div>
         <div class="logo-text">
           <h1>Cron Job Monitor</h1>
-          <p>GitHub Actions Scheduler</p>
+          <p>Real-time Cron Execution Tracker</p>
         </div>
       </div>
       <div class="header-actions">
-        <button class="refresh-btn" onclick="loadData()">
-          🔄 Refresh
-        </button>
-        <button class="theme-btn" onclick="toggleTheme()">
-          ☀️
-        </button>
+        <button class="btn" onclick="loadData()">🔄 Refresh</button>
+        <button class="btn" onclick="toggleTheme()">☀️</button>
         <div class="status-pill healthy" id="statusPill">
           <span class="status-dot"></span>
           <span id="statusText">Loading...</span>
@@ -434,25 +401,31 @@
     <!-- Stats Grid -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon">📊</div>
         <div class="stat-label">Total Runs</div>
         <div class="stat-value" id="totalRuns">-</div>
-        <div class="stat-sub" id="totalRunsSub">since first run</div>
+        <div class="stat-sub" id="totalRunsSub">all time</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon">🕐</div>
-        <div class="stat-label">Last Execution</div>
-        <div class="stat-value" id="lastExecution">-</div>
-        <div class="stat-sub" id="lastExecutionSub">waiting for data</div>
+      <div class="stat-card success">
+        <div class="stat-label">Successful</div>
+        <div class="stat-value" id="successfulRuns">-</div>
+        <div class="stat-sub" id="successfulRunsSub">completed</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon">📈</div>
+      <div class="stat-card danger">
+        <div class="stat-label">Failed</div>
+        <div class="stat-value" id="failedRuns">-</div>
+        <div class="stat-sub" id="failedRunsSub">errors</div>
+      </div>
+      <div class="stat-card info">
         <div class="stat-label">Uptime</div>
         <div class="stat-value" id="uptime">-</div>
-        <div class="stat-sub" id="uptimeSub">% successful</div>
+        <div class="stat-sub" id="uptimeSub">%</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-label">Last Run</div>
+        <div class="stat-value" id="lastExecution">-</div>
+        <div class="stat-sub" id="lastExecutionSub">time</div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">⏱️</div>
         <div class="stat-label">Avg Interval</div>
         <div class="stat-value" id="avgInterval">-</div>
         <div class="stat-sub" id="avgIntervalSub">minutes</div>
@@ -463,8 +436,8 @@
     <div class="main-grid">
       <!-- Chart -->
       <div class="chart-card">
-<div class="chart-header">
-          <h2>Cron Executions</h2>
+        <div class="chart-header">
+          <h2>Cron Executions Over Time</h2>
           <div class="chart-controls">
             <button class="zoom-btn" onclick="setZoomLevel(12)">1h</button>
             <button class="zoom-btn" onclick="setZoomLevel(36)">3h</button>
@@ -473,7 +446,6 @@
             <button class="zoom-btn" onclick="setZoomLevel(288)">24h</button>
           </div>
         </div>
-        </div>
         <div class="chart-wrapper">
           <canvas id="cronChart"></canvas>
         </div>
@@ -481,39 +453,94 @@
 
       <!-- Timeline -->
       <div class="timeline-card">
-        <h2>Recent Activity</h2>
+        <h2>Recent Executions</h2>
         <div class="timeline-list" id="timelineList">
           <div class="empty-state">
             <div class="empty-icon">📭</div>
-            <h3>No cron runs yet</h3>
-            <p>Waiting for first execution...</p>
+            <h3>No executions yet</h3>
+            <p>Waiting for cron data...</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Activity Section -->
-    <div class="activity-section">
+    <!-- Activity Grid -->
+    <div class="activity-grid">
       <div class="activity-card">
         <h3>📅 Today's Runs</h3>
         <div class="activity-value" id="todayRuns">0</div>
         <div class="activity-sub">cronjobs today</div>
       </div>
       <div class="activity-card">
-        <h3>✅ Successful</h3>
-        <div class="activity-value" id="successCount">0</div>
-        <div class="activity-sub">total successful</div>
+        <h3>✅ This Week</h3>
+        <div class="activity-value" id="weekRuns">0</div>
+        <div class="activity-sub">total this week</div>
       </div>
       <div class="activity-card">
-        <h3>⏳ Since Last Run</h3>
+        <h3>⏱️ Since Last Run</h3>
         <div class="activity-value" id="timeSince">0</div>
         <div class="activity-sub">minutes ago</div>
+      </div>
+      <div class="activity-card">
+        <h3>📊 Avg Response</h3>
+        <div class="activity-value" id="avgResponse">0</div>
+        <div class="activity-sub">ms response time</div>
+      </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="details-grid">
+      <div class="details-card">
+        <h3>Execution Details</h3>
+        <div class="detail-row">
+          <span class="detail-label">Last Successful Run</span>
+          <span class="detail-value" id="lastSuccess">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Last Failed Run</span>
+          <span class="detail-value" id="lastFailed">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Longest Gap</span>
+          <span class="detail-value" id="longestGap">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Shortest Gap</span>
+          <span class="detail-value" id="shortestGap">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Threshold Minutes</span>
+          <span class="detail-value" id="threshold">-</span>
+        </div>
+      </div>
+      <div class="details-card">
+        <h3>Server Status</h3>
+        <div class="detail-row">
+          <span class="detail-label">Server Uptime</span>
+          <span class="detail-value" id="serverUptime">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Total Logs Stored</span>
+          <span class="detail-value" id="totalLogs">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Server Version</span>
+          <span class="detail-value" id="serverVersion">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status Check Time</span>
+          <span class="detail-value" id="checkTime">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Current Status</span>
+          <span class="detail-value" id="healthStatus">-</span>
+        </div>
       </div>
     </div>
 
     <!-- Footer -->
     <footer class="footer">
-      <p>Powered by <a href="https://github.com/sri-narendra/cronjob-test" target="_blank">GitHub Actions</a> + <a href="https://render.com" target="_blank">Render</a></p>
+      <p>Powered by <a href="https://github.com/sri-narendra/cronjob-test" target="_blank">GitHub Actions</a> + <a href="https://render.com" target="_blank">Render</a> + <a href="https://cron-job.org" target="_blank">cron-job.org</a></p>
     </footer>
   </div>
 
@@ -523,7 +550,6 @@
     let currentZoom = 72;
     let allIntervalStats = [];
 
-    // Initialize
     document.addEventListener('DOMContentLoaded', () => {
       loadData();
       autoRefreshInterval = setInterval(loadData, 30000);
@@ -536,7 +562,7 @@
     function toggleTheme() {
       const html = document.documentElement;
       const current = html.getAttribute('data-theme');
-      const btn = document.querySelector('.theme-btn');
+      const btn = document.querySelector('.btn:nth-child(2)');
       
       if (current === 'dark') {
         html.setAttribute('data-theme', 'light');
@@ -547,41 +573,44 @@
         btn.textContent = '☀️';
         localStorage.setItem('theme', 'dark');
       }
-      updateChart();
+      updateChart(allIntervalStats);
     }
 
-    // Load saved theme
     const savedTheme = localStorage.getItem('theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
-    document.querySelector('.theme-btn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    document.querySelector('.btn:nth-child(2)').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
 
     async function loadData() {
       try {
-        const [statsRes, logsRes] = await Promise.all([
+        const [statsRes, logsRes, healthRes] = await Promise.all([
           fetch('/stats'),
-          fetch('/logs?limit=8')
+          fetch('/logs?limit=20'),
+          fetch('/health')
         ]);
 
         const stats = await statsRes.json();
         const logs = await logsRes.json();
+        const health = await healthRes.json();
 
         if (stats.success) {
           allIntervalStats = stats.intervalStats || [];
-          updateStats(stats);
+          updateStats(stats, logs.logs);
           updateChart(allIntervalStats);
           updateTimeline(logs.logs);
           updateStatus(stats);
+          updateDetails(stats, logs.logs);
+          if (health.success) updateHealth(health);
         }
       } catch (error) {
         console.error('Error loading data:', error);
       }
     }
 
-    function updateStats(stats) {
+    function updateStats(stats, logs) {
       document.getElementById('totalRuns').textContent = stats.totalRuns || 0;
-      document.getElementById('totalRunsSub').textContent = stats.lastExecution 
-        ? `since ${new Date(stats.lastExecution.timestamp).toLocaleDateString()}` 
-        : 'waiting for first run';
+      document.getElementById('successfulRuns').textContent = stats.successfulRuns || 0;
+      document.getElementById('failedRuns').textContent = stats.failedRuns || 0;
+      document.getElementById('uptime').textContent = `${stats.uptimePercentage || 0}%`;
 
       if (stats.lastExecution) {
         const time = new Date(stats.lastExecution.timestamp);
@@ -589,18 +618,25 @@
         document.getElementById('lastExecutionSub').textContent = time.toLocaleDateString();
       } else {
         document.getElementById('lastExecution').textContent = 'Never';
-        document.getElementById('lastExecutionSub').textContent = 'waiting...';
       }
 
-      document.getElementById('uptime').textContent = `${stats.uptimePercentage || 0}%`;
-      document.getElementById('uptimeSub').textContent = `${stats.successfulRuns || 0} ok / ${stats.failedRuns || 0} failed`;
-
       document.getElementById('avgInterval').textContent = stats.averageInterval || '-';
-      document.getElementById('avgIntervalSub').textContent = stats.averageInterval ? 'minutes' : 'need more data';
-
       document.getElementById('todayRuns').textContent = stats.todayRuns || 0;
-      document.getElementById('successCount').textContent = stats.successfulRuns || 0;
+      
+      // Calculate week runs
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      const weekRuns = logs.filter(l => new Date(l.timestamp) >= weekAgo && l.status === 'success').length;
+      document.getElementById('weekRuns').textContent = weekRuns;
+      
       document.getElementById('timeSince').textContent = stats.minutesSinceLastRun || 0;
+      
+      // Calculate avg response time
+      const successfulLogs = logs.filter(l => l.status === 'success' && l.responseTime);
+      const avgResponse = successfulLogs.length > 0 
+        ? Math.round(successfulLogs.reduce((sum, l) => sum + (l.responseTime || 0), 0) / successfulLogs.length)
+        : 0;
+      document.getElementById('avgResponse').textContent = avgResponse;
     }
 
     function updateStatus(stats) {
@@ -623,13 +659,13 @@
         container.innerHTML = `
           <div class="empty-state">
             <div class="empty-icon">📭</div>
-            <h3>No cron runs yet</h3>
-            <p>Waiting for first execution...</p>
+            <h3>No executions yet</h3>
+            <p>Waiting for cron data...</p>
           </div>`;
         return;
       }
 
-      container.innerHTML = logs.map(log => `
+      container.innerHTML = logs.slice(0, 10).map(log => `
         <div class="timeline-item">
           <span class="timeline-dot ${log.status}"></span>
           <div class="timeline-content">
@@ -645,15 +681,13 @@
       const ctx = document.getElementById('cronChart').getContext('2d');
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-      // Apply zoom level
       const recentStats = intervalStats.slice(-currentZoom);
       
-      // Format labels based on zoom level
       const labels = recentStats.map(h => {
         const time = new Date(h.interval);
-        if (currentZoom <= 12) {
+        if (currentZoom <= 24) {
           return time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
-        } else if (currentZoom <= 48) {
+        } else if (currentZoom <= 72) {
           return time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
         } else {
           return time.toLocaleTimeString('en-US', { hour: '2-digit', hour12: false });
@@ -664,9 +698,9 @@
 
       if (chart) chart.destroy();
 
-      const gradient = ctx.createLinearGradient(0, 0, 0, 280);
-      gradient.addColorStop(0, isDark ? 'rgba(99, 102, 241, 0.5)' : 'rgba(99, 102, 241, 0.3)');
-      gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
+      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, isDark ? 'rgba(139, 92, 246, 0.5)' : 'rgba(124, 58, 237, 0.3)');
+      gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
 
       chart = new Chart(ctx, {
         type: 'line',
@@ -677,15 +711,14 @@
             data: data,
             fill: true,
             backgroundColor: gradient,
-            borderColor: '#6366f1',
+            borderColor: '#8b5cf6',
             borderWidth: 2,
-            pointBackgroundColor: '#6366f1',
-            pointBorderColor: '#fff',
+            pointBackgroundColor: '#8b5cf6',
+            pointBorderColor: isDark ? '#18181f' : '#ffffff',
             pointBorderWidth: 2,
-            pointRadius: 4,
+            pointRadius: data.map(v => v > 0 ? 4 : 0),
             pointHoverRadius: 6,
-            tension: 0.4,
-            hitRadius: 10
+            tension: 0.3
           }]
         },
         options: {
@@ -694,10 +727,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: isDark ? '#1a1a24' : '#fff',
-              titleColor: isDark ? '#fff' : '#1a1a2e',
-              bodyColor: isDark ? '#8b8b9e' : '#6b7280',
-              borderColor: isDark ? '#2a2a3a' : '#e5e7eb',
+              backgroundColor: isDark ? '#18181f' : '#ffffff',
+              titleColor: isDark ? '#f4f4f5' : '#18181b',
+              bodyColor: isDark ? '#a1a1aa' : '#52525b',
+              borderColor: isDark ? '#27272a' : '#e4e4e7',
               borderWidth: 1,
               padding: 12,
               displayColors: false,
@@ -711,7 +744,7 @@
             x: {
               grid: { display: false },
               ticks: { 
-                color: isDark ? '#5a5a6e' : '#9ca3af',
+                color: isDark ? '#71717a' : '#a1a1aa',
                 maxRotation: 0,
                 maxTicksLimit: 12
               }
@@ -720,7 +753,7 @@
               beginAtZero: true,
               ticks: { 
                 stepSize: 1,
-                color: isDark ? '#5a5a6e' : '#9ca3af'
+                color: isDark ? '#71717a' : '#a1a1aa'
               },
               grid: { 
                 color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
@@ -733,6 +766,51 @@
           }
         }
       });
+    }
+
+    function updateDetails(stats, logs) {
+      const successfulLogs = logs.filter(l => l.status === 'success');
+      
+      // Last success
+      const lastSuccess = successfulLogs.length > 0 
+        ? formatDateTime(new Date(successfulLogs[0].timestamp)) 
+        : '-';
+      document.getElementById('lastSuccess').textContent = lastSuccess;
+      
+      // Last failed
+      const failedLogs = logs.filter(l => l.status === 'failed');
+      const lastFailed = failedLogs.length > 0 
+        ? formatDateTime(new Date(failedLogs[0].timestamp)) 
+        : 'None';
+      document.getElementById('lastFailed').textContent = lastFailed;
+      
+      // Calculate gaps
+      if (successfulLogs.length > 1) {
+        const gaps = [];
+        for (let i = 1; i < successfulLogs.length; i++) {
+          const gap = (new Date(successfulLogs[i-1].timestamp) - new Date(successfulLogs[i].timestamp)) / (1000 * 60);
+          if (gap > 0) gaps.push(Math.abs(gap));
+        }
+        document.getElementById('longestGap').textContent = gaps.length > 0 ? `${Math.max(...gaps).toFixed(1)} min` : '-';
+        document.getElementById('shortestGap').textContent = gaps.length > 0 ? `${Math.min(...gaps).toFixed(1)} min` : '-';
+      } else {
+        document.getElementById('longestGap').textContent = '-';
+        document.getElementById('shortestGap').textContent = '-';
+      }
+      
+      document.getElementById('threshold').textContent = `${stats.thresholdMinutes} min`;
+    }
+
+    function updateHealth(health) {
+      const minutes = Math.floor(health.uptime / 60);
+      const hours = Math.floor(minutes / 60);
+      const displayUptime = hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+      
+      document.getElementById('serverUptime').textContent = displayUptime;
+      document.getElementById('totalLogs').textContent = health.totalLogs || 0;
+      document.getElementById('serverVersion').textContent = health.version || '-';
+      document.getElementById('checkTime').textContent = formatTime(new Date(health.timestamp));
+      document.getElementById('healthStatus').textContent = health.status || '-';
     }
 
     function formatTime(date) {
